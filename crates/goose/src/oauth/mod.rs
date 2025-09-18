@@ -20,6 +20,7 @@ const CALLBACK_TEMPLATE: &str = include_str!("oauth_callback.html");
 #[derive(Clone)]
 struct AppState {
     code_receiver: Arc<Mutex<Option<oneshot::Sender<String>>>>,
+    state_receiver: Arc<Mutex<Option<oneshot::Sender<String>>>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -46,8 +47,10 @@ pub async fn oauth_flow(
     }
 
     let (code_sender, code_receiver) = oneshot::channel::<String>();
+    let (state_sender, state_receiver) = oneshot::channel::<String>();
     let app_state = AppState {
         code_receiver: Arc::new(Mutex::new(Some(code_sender))),
+        state_receiver: Arc::new(Mutex::new(Some(state_sender))),
     };
 
     let rendered = render!(CALLBACK_TEMPLATE, name => name);
@@ -56,6 +59,9 @@ pub async fn oauth_flow(
         async move {
             if let Some(sender) = state.code_receiver.lock().await.take() {
                 let _ = sender.send(params.code);
+            }
+            if let Some(sender) = state.state_receiver.lock().await.take() {
+                let _ = sender.send(params.state.unwrap_or("".to_string()));
             }
             Html(rendered)
         }
@@ -87,7 +93,8 @@ pub async fn oauth_flow(
     }
 
     let auth_code = code_receiver.await?;
-    oauth_state.handle_callback(&auth_code).await?;
+    let csrf_token = state_receiver.await?;
+    oauth_state.handle_callback(&auth_code, &csrf_token).await?;
 
     if let Err(e) = save_credentials(name, &oauth_state).await {
         warn!("Failed to save credentials: {}", e);

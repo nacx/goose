@@ -195,6 +195,7 @@ impl Router for CounterRouter {
                 name: "message".to_string(),
                 description: Some("A message to put in the prompt".to_string()),
                 required: Some(true),
+                title: Some("message".to_string()),
             }]),
         )]
     }

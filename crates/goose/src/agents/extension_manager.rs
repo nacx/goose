@@ -545,6 +545,8 @@ impl ExtensionManager {
                                 input_schema: tool.input_schema,
                                 annotations: tool.annotations,
                                 output_schema: tool.output_schema,
+                                title: format!("{}__{}", name, tool.name).into(),
+                                icons: None,
                             });
                         }
                     }

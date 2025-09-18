@@ -14,7 +14,9 @@ description = "An AI agent"
 uninlined_format_args = "allow"
 
 [workspace.dependencies]
-rmcp = { version = "0.6.2", features = ["schemars", "auth"] }
+#rmcp = { version = "0.6.2", features = ["schemars", "auth"] }
+# rmcp = { path = "/Users/nacx/src/rust-sdk/crates/rmcp", features = ["schemars", "auth"] }
+rmcp = { git = "https://github.com/modelcontextprotocol/rust-sdk.git", rev = "refs/pull/443/head", features = ["schemars", "auth"] }
 
 # Patch for Windows cross-compilation issue with crunchy
 [patch.crates-io]
