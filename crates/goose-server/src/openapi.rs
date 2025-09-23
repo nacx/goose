@@ -10,6 +10,7 @@ use goose::session::SessionMetadata;
 use rmcp::model::{
     Annotations, Content, EmbeddedResource, ImageContent, RawEmbeddedResource, RawImageContent,
     RawResource, RawTextContent, ResourceContents, Role, TextContent, Tool, ToolAnnotations,
+    Icon, RawAudioContent,
 };
 use utoipa::{OpenApi, ToSchema};
 
@@ -321,10 +322,12 @@ derive_utoipa!(RawTextContent as RawTextContentSchema);
 derive_utoipa!(RawImageContent as RawImageContentSchema);
 derive_utoipa!(RawEmbeddedResource as RawEmbeddedResourceSchema);
 derive_utoipa!(RawResource as RawResourceSchema);
+derive_utoipa!(RawAudioContent as RawaAudioContentSchema);
 derive_utoipa!(Tool as ToolSchema);
 derive_utoipa!(ToolAnnotations as ToolAnnotationsSchema);
 derive_utoipa!(Annotations as AnnotationsSchema);
 derive_utoipa!(ResourceContents as ResourceContentsSchema);
+derive_utoipa!(Icon as IconSchema);
 
 // Create a manual schema for the generic Annotated type
 // We manually define this to avoid circular references from RawContent::Audio(AudioContent)
@@ -432,6 +435,7 @@ impl<'__s> ToSchema<'__s> for AnnotatedSchema {
         RawImageContentSchema,
         RawEmbeddedResourceSchema,
         RawResourceSchema,
+        RawaAudioContentSchema,
         AnnotatedSchema,
         ToolResponse,
         ToolRequest,
@@ -456,6 +460,7 @@ impl<'__s> ToSchema<'__s> for AnnotatedSchema {
         ModelInfo,
         SessionInfo,
         SessionMetadata,
+        IconSchema,
         goose::session::ExtensionData,
         super::routes::schedule::CreateScheduleRequest,
         super::routes::schedule::UpdateScheduleRequest,
